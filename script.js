@@ -262,6 +262,8 @@
     if (value === CORRECT_PASSWORD) {
       errorMessage.classList.remove('show');
       playSound('sfxUnlock', { volume: 0.7 });
+       bgMusic.volume = 0.4;
+      bgMusic.play().catch(() => {});
       theBook.classList.add('is-open');
       playSound('sfxBookOpen', { volume: 0.6 });
 
