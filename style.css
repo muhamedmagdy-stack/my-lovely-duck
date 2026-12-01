@@ -1014,3 +1014,20 @@ img { max-width: 100%; display: block; }
   .home-cards { grid-template-columns: repeat(2, 1fr); gap: 12px; }
   .nav-card { padding: 20px 8px; }
 }
+.counter-date {
+  margin-top: -20px;
+  margin-bottom: 25px;
+  color: var(--c-rose-gold);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.home-message {
+  width: min(760px, 94vw);
+  padding: 20px;
+  margin-bottom: 36px;
+  text-align: center;
+  line-height: 2;
+  white-space: pre-line;
+  color: var(--c-cream);
+}

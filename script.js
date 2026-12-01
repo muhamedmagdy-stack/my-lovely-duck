@@ -288,40 +288,16 @@
     }, 4000);
   }
 
-  /* ---------- 7. LOVE COUNTER ---------- */
-  const START_DATE = new Date(2021, 7, 18, 0, 0, 0); // 18 August 2021
-
-  function updateCounter() {
-    const now = new Date();
-    let years = now.getFullYear() - START_DATE.getFullYear();
-    let months = now.getMonth() - START_DATE.getMonth();
-    let days = now.getDate() - START_DATE.getDate();
-    let hours = now.getHours() - START_DATE.getHours();
-    let minutes = now.getMinutes() - START_DATE.getMinutes();
-    let seconds = now.getSeconds() - START_DATE.getSeconds();
-
-    if (seconds < 0) { seconds += 60; minutes--; }
-    if (minutes < 0) { minutes += 60; hours--; }
-    if (hours < 0) { hours += 24; days--; }
-    if (days < 0) {
-      const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
-      days += prevMonth.getDate();
-      months--;
-    }
-    if (months < 0) { months += 12; years--; }
-
-    setCounterValue('cYears', years);
-    setCounterValue('cMonths', months);
-    setCounterValue('cDays', days);
-    setCounterValue('cHours', hours);
-    setCounterValue('cMinutes', minutes);
-    setCounterValue('cSeconds', seconds);
-  }
+   /* ---------- 7. LOVE COUNTER ---------- */
+  const START_DATE = new Date(2021, 7, 18, 0, 0, 0);
+  const END_DATE = new Date(2026, 9, 28, 23, 59, 59);
 
   const lastCounterValues = {};
+
   function setCounterValue(id, value) {
     const el = document.getElementById(id);
     if (!el) return;
+
     if (lastCounterValues[id] !== value) {
       lastCounterValues[id] = value;
       el.textContent = value;
@@ -331,7 +307,44 @@
     }
   }
 
-  setInterval(updateCounter, 1000);
+  function updateCounter() {
+    const now = new Date();
+    const targetDate = now > END_DATE ? END_DATE : now;
+
+    let years = targetDate.getFullYear() - START_DATE.getFullYear();
+    let months = targetDate.getMonth() - START_DATE.getMonth();
+    let days = targetDate.getDate() - START_DATE.getDate();
+    let hours = targetDate.getHours() - START_DATE.getHours();
+    let minutes = targetDate.getMinutes() - START_DATE.getMinutes();
+    let seconds = targetDate.getSeconds() - START_DATE.getSeconds();
+
+    if (seconds < 0) { seconds += 60; minutes--; }
+    if (minutes < 0) { minutes += 60; hours--; }
+    if (hours < 0) { hours += 24; days--; }
+
+    if (days < 0) {
+      const prevMonth = new Date(
+        targetDate.getFullYear(),
+        targetDate.getMonth(),
+        0
+      );
+      days += prevMonth.getDate();
+      months--;
+    }
+
+    if (months < 0) {
+      months += 12;
+      years--;
+    }
+
+    setCounterValue('cYears', years);
+    setCounterValue('cMonths', months);
+    setCounterValue('cDays', days);
+    setCounterValue('cHours', hours);
+    setCounterValue('cMinutes', minutes);
+    setCounterValue('cSeconds', seconds);
+  }
+
   updateCounter();
 
   /* ---------- 8. MESSAGE LETTER TYPING ---------- */
@@ -845,4 +858,44 @@
 
   document.addEventListener('pointerdown', () => tryStartMusic(), { once: true });
 
+  /* ---------- VISIT NOTIFICATIONS ---------- */
+  const VISIT_WORKER_URL = 'https://just-us-visits.etman1128.workers.dev/';
+
+  const visitSessionId =
+    (window.crypto && crypto.randomUUID)
+      ? crypto.randomUUID()
+      : String(Date.now()) + '-' + Math.random().toString(16).slice(2);
+
+  const visitStartedAt = Date.now();
+
+  fetch(VISIT_WORKER_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      action: 'start',
+      sessionId: visitSessionId
+    })
+  }).catch(() => {});
+
+  let visitEndSent = false;
+
+  function sendVisitEnd() {
+    if (visitEndSent) return;
+    visitEndSent = true;
+
+    const duration = Math.floor((Date.now() - visitStartedAt) / 1000);
+
+    fetch(VISIT_WORKER_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        action: 'end',
+        sessionId: visitSessionId,
+        duration
+      }),
+      keepalive: true
+    }).catch(() => {});
+  }
+
+  window.addEventListener('pagehide', sendVisitEnd);
 })();
